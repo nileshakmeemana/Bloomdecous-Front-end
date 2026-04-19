@@ -1,4 +1,5 @@
 import { DribbbleIcon, Facebook, FacebookIcon, InstagramIcon, LinkedinIcon, PhoneCallIcon, PhoneIcon, TwitterIcon, YoutubeIcon } from "lucide-react";
+import TiktokIcon from "@/components/TiktokIcon";
 
 export default function Footer() {
 
@@ -19,11 +20,11 @@ export default function Footer() {
             ],
         },
         {
-            title: 'Contact',
+            title: 'Social Media',
             links: [
-                { title: 'Contact us', href: '/contact' },
                 { title: 'Facebook', href: 'https://www.facebook.com/happycakesrandy' },
                 { title: 'Instagram', href: 'https://www.instagram.com/bloomdecous' },
+                { title: 'TikTok', href: 'https://www.tiktok.com/@bloomdeco' },
             ],
         },
     ];
@@ -70,8 +71,8 @@ export default function Footer() {
                     <a href="https://www.instagram.com/bloomdecous" target="_blank" rel="noreferrer">
                         <InstagramIcon className="size-5 text-gray-400 hover:text-[#b19316]" />
                     </a>
-                    <a href="/contact" target="_blank" rel="noreferrer">
-                        <PhoneIcon className="size-5 text-gray-400 hover:text-[#b19316]" />
+                    <a href="https://www.tiktok.com/@bloomdeco" target="_blank" rel="noreferrer">
+                        <TiktokIcon className="size-5 text-gray-400 hover:text-[#b19316]" />
                     </a>
                 </div>
             </div>
