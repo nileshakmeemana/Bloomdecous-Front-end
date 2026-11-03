@@ -1,55 +1,51 @@
 'use client';
 import { useRouter } from "next/navigation";
+import { ArrowRightIcon } from "lucide-react";
 
-import { ArrowRightIcon, CheckIcon, CopyIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+// ---------------------------------------------------------------------------
+// Decorative flowers
+// Defined OUTSIDE the component so the array is stable (no re-creation on
+// every render) and generated with a seeded PRNG so the server and the
+// browser produce exactly the same layout -> no hydration mismatch.
+// ---------------------------------------------------------------------------
+
+const SVG_ASSETS = [
+    '/assets/Asset 1.svg',
+    '/assets/Asset 2.svg',
+    '/assets/Asset 3.svg',
+    '/assets/Asset 4.svg',
+];
+
+const TOTAL_FLOWERS = 50;   // shown on desktop (lg and up)
+const MOBILE_FLOWERS = 15;  // shown below lg (1024px)
+const SEED = 20240613;      // change this number to get a different layout
+
+// Small seeded random generator: same seed -> same sequence on server and client
+function mulberry32(seed) {
+    return () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+const DECORATIONS = (() => {
+    const rand = mulberry32(SEED);
+    return Array.from({ length: TOTAL_FLOWERS }, (_, i) => ({
+        key: `flower-${i}`,
+        src: SVG_ASSETS[Math.floor(rand() * SVG_ASSETS.length)],
+        rotation: Math.floor(rand() * 61) - 30,           // -30deg to +30deg
+        top: (rand() * 100).toFixed(2),                   // 0% to 100%
+        left: (rand() * 100).toFixed(2),                  // 0% to 100%
+        scale: (0.6 + rand() * 1.2).toFixed(2),           // 0.6x to 1.8x
+        duration: (30 + rand() * 30).toFixed(2),          // 30s to 60s spin
+        mobileHidden: i >= MOBILE_FLOWERS,                // hide extras below lg via CSS
+    }));
+})();
 
 export default function HeroSection() {
     const router = useRouter();
-
-
-    const svgAssets = [
-        { src: '/assets/Asset 1.svg', alt: 'Decorative accent 1' },
-        { src: '/assets/Asset 2.svg', alt: 'Decorative accent 2' },
-        { src: '/assets/Asset 3.svg', alt: 'Decorative accent 3' },
-        { src: '/assets/Asset 4.svg', alt: 'Decorative accent 4' },
-    ];
-
-    const [totalFlowers, setTotalFlowers] = useState(50);
-
-    useEffect(() => {
-        const updateCount = () => {
-            const isTabletOrBelow = typeof window !== 'undefined' && window.innerWidth < 1024;
-            setTotalFlowers(isTabletOrBelow ? 15 : 50);
-        };
-        updateCount();
-        window.addEventListener('resize', updateCount);
-        return () => window.removeEventListener('resize', updateCount);
-    }, []);
-
-    const decorations = useMemo(() => {
-        return Array.from({ length: totalFlowers }, (_, i) => {
-            const asset = svgAssets[Math.floor(Math.random() * svgAssets.length)];
-            return {
-                ...asset,
-                rotation: Math.floor(Math.random() * 61) - 30, // -30deg to +30deg
-                top: Math.random() * 100,
-                left: Math.random() * 100,
-                scale: 0.6 + Math.random() * 1.2, // size variance 0.6x to 1.8x
-                duration: 30 + Math.random() * 30, // 30s to 60s spin
-                delay: Math.random() * 1.2, // stagger entrance
-                key: `${asset.src}-${i}-${Math.random().toString(36).slice(2, 7)}`,
-            };
-        });
-    }, [svgAssets, totalFlowers]);
-
-    const handleCopy = () => {
-        setIsCopied(true);
-        navigator.clipboard.writeText(installCommand);
-        setTimeout(() => {
-            setIsCopied(false);
-        }, 3000);
-    }
 
     return (
         <section className="flex flex-col items-center justify-center relative h-150 overflow-hidden w-full">
@@ -57,6 +53,9 @@ export default function HeroSection() {
                 @keyframes flower-spin {
                     from { transform: rotate(0deg); }
                     to { transform: rotate(360deg); }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .flower-spin { animation: none !important; }
                 }
             `}</style>
             <svg className="absolute inset-0 -z-10 w-full" width="100%" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -76,7 +75,7 @@ export default function HeroSection() {
                         <feFlood floodOpacity="0" result="BackgroundImageFix" />
                         <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
                         <feGaussianBlur stdDeviation="150.05" result="effect1_foregroundBlur_8119_961" />
-                        <feTurbulence type="fractalNoise" baseFrequency="inf inf" stitchTiles="stitch" numOctaves="3" result="noise" seed="9943" />
+                        <feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="9943" />
                         <feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
                         <feComponentTransfer in="alphaNoise" result="coloredNoise1">
                             <feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
@@ -99,21 +98,22 @@ export default function HeroSection() {
                     </linearGradient>
                 </defs>
             </svg>
-            <div className="pointer-events-none absolute inset-0 z-0">
-                {decorations.map((item) => (
+
+            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+                {DECORATIONS.map((item) => (
                     <div
                         key={item.key}
-                        className="absolute"
+                        className={`flower-spin absolute ${item.mobileHidden ? 'hidden lg:block' : ''}`}
                         style={{
                             top: `${item.top}%`,
                             left: `${item.left}%`,
-                            transform: `translate(-50%, -50%)`,
+                            transform: 'translate(-50%, -50%)',
                             animation: `flower-spin ${item.duration}s linear infinite`,
                         }}
                     >
                         <img
                             src={item.src}
-                            alt={item.alt}
+                            alt=""
                             className="h-10 w-auto select-none opacity-70"
                             style={{ transform: `rotate(${item.rotation}deg) scale(${item.scale})` }}
                         />
@@ -135,12 +135,13 @@ export default function HeroSection() {
                     A luxury event styling service creating unforgettable celebrations with custom décor and balloon artistry.
                 </p>
 
-                <button onClick={() => router.push('/packages')}
+                <button
+                    onClick={() => router.push('/packages')}
                     className="flex items-center gap-2 btn hover:opacity-90 text-white px-8 py-3 mt-8 rounded-full transition">
-                    <span onClick={() => router.push('/packages')}>View Packages</span>
-                    <ArrowRightIcon className='size-5' />
+                    <span>View Packages</span>
+                    <ArrowRightIcon className="size-5" />
                 </button>
             </div>
-        </section >
+        </section>
     );
 }
